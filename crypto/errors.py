@@ -9,3 +9,6 @@ class ContextMismatch(CryptoError):
 
 class InvalidCiphertext(CryptoError):
     pass
+
+class BatchTooLarge(CryptoError):
+    pass
