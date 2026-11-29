@@ -1,0 +1,1 @@
+Intel(R) Core(TM) Ultra 7 155H | Linux-7.0.0-43-generic-x86_64-with-glibc2.39 | Python 3.12.3 | TenSEAL 0.3.18
