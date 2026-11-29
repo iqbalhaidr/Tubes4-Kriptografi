@@ -1,8 +1,11 @@
 class CryptoError(Exception):
-    """Base class error for crypto module"""
+    pass
 
-class ConfigError(CryptoError):
-    """Invalid config profile parameters"""
+class InvalidContext(CryptoError):
+    pass
 
-class InvalidEncoding(CryptoError, ValueError):
-    """Invalid b64 encoding"""
+class ContextMismatch(CryptoError):
+    pass
+
+class InvalidCiphertext(CryptoError):
+    pass
