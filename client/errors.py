@@ -6,3 +6,6 @@ class KeyStoreError(ClientError):
 
 class AccountError(ClientError):
     pass
+
+class MetadataError(ClientError):
+    pass

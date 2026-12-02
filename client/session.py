@@ -6,6 +6,7 @@ from crypto import InvalidCiphertext, b64decode, b64encode
 
 from .errors import AccountError
 from .keystore import LocalKeys, has_keys
+from .metadata import IDS_FILE, IdMap, Metadata
 
 ACCOUNT_FILE = "account.json"
 
@@ -15,6 +16,7 @@ class ClientSession:
         self.directory = directory
         self.user_id = user_id
         self.keys = keys
+        self.ids = IdMap(directory / IDS_FILE)
 
     @classmethod
     def create(cls, directory: str | Path, user_id: str, profile: str | None = None) -> "ClientSession":
@@ -63,3 +65,9 @@ class ClientSession:
 
     def decrypt_value(self, ciphertext: str) -> float:
         return self.decrypt(ciphertext)[0]
+
+    def encrypt_metadata(self, product: str, quantity: int, discount: str | None = None) -> str:
+        return self.encrypt(self.ids.encode(product, quantity, discount))
+
+    def decrypt_metadata(self, ciphertext: str) -> Metadata:
+        return self.ids.decode(self.decrypt(ciphertext))
