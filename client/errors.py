@@ -3,3 +3,6 @@ class ClientError(Exception):
 
 class KeyStoreError(ClientError):
     pass
+
+class AccountError(ClientError):
+    pass
