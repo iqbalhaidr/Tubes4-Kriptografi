@@ -1,4 +1,4 @@
-from crypto import CKKSContext
+from crypto import CKKSContext, evaluate_bill, evaluate_debit, evaluate_topup
 
 from . import db
 
@@ -35,3 +35,45 @@ def activate(user_id: str, context: bytes, balance: bytes) -> None:
 def get_balance(user_id: str) -> bytes:
     with db.session() as store:
         return _require_account(store, user_id)["balance"]
+
+def topup(user_id: str, amount: bytes) -> bytes:
+    with db.transaction() as store:
+        account = _require_account(store, user_id)
+        ctx = CKKSContext.from_bytes(account["context"])
+        balance = evaluate_topup(ctx, account["balance"], amount)
+        store.set_balance(user_id, balance)
+
+    return balance
+
+def transact(
+    user_id: str, product_id: str, discount_code: str | None, quantity: bytes, metadata: bytes
+) -> tuple[int, bytes, bytes]:
+    with db.transaction() as store:
+        account = _require_account(store, user_id)
+        product = store.get_product(product_id)
+        if product is None:
+            raise Rejected("unknown product")
+
+        discount = {"percent": 0.0, "fixed": 0.0}
+        if discount_code is not None:
+            discount = store.get_discount(discount_code)
+            if discount is None:
+                raise Rejected("unknown discount code")
+
+        ctx = CKKSContext.from_bytes(account["context"])
+        ctx.load(metadata)
+        bill = evaluate_bill(ctx, quantity, product["price"], discount["percent"], discount["fixed"])
+        balance = evaluate_debit(ctx, account["balance"], bill)
+        store.set_balance(user_id, balance)
+        transaction_id = store.add_transaction(user_id, metadata, bill)
+
+        return transaction_id, bill, balance
+
+def list_transactions(user_id: str) -> list[dict]:
+    with db.session() as store:
+        _require_account(store, user_id)
+        return store.list_transactions(user_id)
+
+
+
+

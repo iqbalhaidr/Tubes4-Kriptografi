@@ -20,6 +20,17 @@ class ActivateRequest(BaseModel):
     context: str
     balance: str
 
+class TopupRequest(BaseModel):
+    user_id: str = Field(pattern=USER_ID_PATTERN)
+    amount: str
+
+class TransactRequest(BaseModel):
+    user_id: str = Field(pattern=USER_ID_PATTERN)
+    product_id: str
+    discount_code: str | None = None
+    quantity: str
+    metadata: str
+
 
 @app.exception_handler(RequestValidationError)
 async def invalid_request(request: Request, exc: RequestValidationError):
@@ -54,3 +65,29 @@ def activate(req: ActivateRequest):
 @app.get("/balance")
 def check_balance(user_id: str = Query(pattern=USER_ID_PATTERN)):
     return {"user_id": user_id, "balance": b64encode(service.get_balance(user_id))}
+
+@app.post("/topup")
+def topup(req: TopupRequest):
+    balance = service.topup(req.user_id, decode(req.amount))
+    return {"user_id": req.user_id, "balance": b64encode(balance)}
+
+@app.post("/transact", status_code=201)
+def transact(req: TransactRequest):
+    transaction_id, bill, balance = service.transact(
+        req.user_id, req.product_id, req.discount_code, decode(req.quantity), decode(req.metadata)
+    )
+    return {"transaction_id": transaction_id, "bill": b64encode(bill), "balance": b64encode(balance)}
+
+@app.get("/transactions")
+def get_transactions(user_id: str = Query(pattern=USER_ID_PATTERN)):
+    transactions = [
+        {
+            "transaction_id": t["transaction_id"],
+            "created_at": t["created_at"],
+            "metadata": b64encode(t["metadata"]),
+            "bill": b64encode(t["bill"]),
+        }
+        for t in service.list_transactions(user_id)
+    ]
+    return {"user_id": user_id, "transactions": transactions}
+
