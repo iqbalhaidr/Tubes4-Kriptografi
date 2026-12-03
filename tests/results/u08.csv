@@ -1,0 +1,47 @@
+profile,category,case,endpoint,expected_status,status,detail,data_unchanged,passed
+p8192,JSON/tipe,JSON rusak,POST /topup,400,400,invalid request,True,True
+p8192,JSON/tipe,field amount hilang,POST /topup,400,400,invalid request,True,True
+p8192,JSON/tipe,amount bukan string,POST /topup,400,400,invalid request,True,True
+p8192,JSON/tipe,user_id melanggar pola,POST /topup,400,400,invalid request,True,True
+p8192,JSON/tipe,quantity null,POST /transact,400,400,invalid request,True,True
+p8192,JSON/tipe,discount_code bukan string,POST /transact,400,400,invalid request,True,True
+p8192,JSON/tipe,product_id hilang,POST /transact,400,400,invalid request,True,True
+p8192,JSON/tipe,GET tanpa user_id,GET /balance,400,400,invalid request,True,True
+p8192,Base64,amount bukan base64,POST /topup,400,400,invalid base64,True,True
+p8192,Base64,quantity bukan base64,POST /transact,400,400,invalid base64,True,True
+p8192,Base64,metadata bukan base64,POST /transact,400,400,invalid base64,True,True
+p8192,Base64,context bukan base64,POST /activate,400,400,invalid base64,True,True
+p8192,Base64,balance bukan base64,POST /activate,400,400,invalid base64,True,True
+p8192,Biner gagal dimuat,amount sampah,POST /topup,400,400,Cannot load ciphertext,True,True
+p8192,Biner gagal dimuat,amount terpotong,POST /topup,400,400,Cannot load ciphertext,True,True
+p8192,Biner gagal dimuat,amount kosong,POST /topup,400,400,empty value,True,True
+p8192,Biner gagal dimuat,quantity sampah,POST /transact,400,400,Cannot load ciphertext,True,True
+p8192,Biner gagal dimuat,metadata sampah,POST /transact,400,400,Cannot load ciphertext,True,True
+p8192,Biner gagal dimuat,context sampah,POST /activate,400,400,Cannot load context,True,True
+p8192,Biner gagal dimuat,balance sampah,POST /activate,400,400,Cannot load ciphertext,True,True
+p8192,Valid tetapi tidak cocok,amount 3 slot,POST /topup,400,400,Incompatible ciphertext,True,True
+p8192,Valid tetapi tidak cocok,quantity 3 slot,POST /transact,400,400,Incompatible ciphertext,True,True
+p8192,Validasi context,context berisi sk,POST /activate,400,400,context must not contain a secret key,True,True
+p16384,JSON/tipe,JSON rusak,POST /topup,400,400,invalid request,True,True
+p16384,JSON/tipe,field amount hilang,POST /topup,400,400,invalid request,True,True
+p16384,JSON/tipe,amount bukan string,POST /topup,400,400,invalid request,True,True
+p16384,JSON/tipe,user_id melanggar pola,POST /topup,400,400,invalid request,True,True
+p16384,JSON/tipe,quantity null,POST /transact,400,400,invalid request,True,True
+p16384,JSON/tipe,discount_code bukan string,POST /transact,400,400,invalid request,True,True
+p16384,JSON/tipe,product_id hilang,POST /transact,400,400,invalid request,True,True
+p16384,JSON/tipe,GET tanpa user_id,GET /balance,400,400,invalid request,True,True
+p16384,Base64,amount bukan base64,POST /topup,400,400,invalid base64,True,True
+p16384,Base64,quantity bukan base64,POST /transact,400,400,invalid base64,True,True
+p16384,Base64,metadata bukan base64,POST /transact,400,400,invalid base64,True,True
+p16384,Base64,context bukan base64,POST /activate,400,400,invalid base64,True,True
+p16384,Base64,balance bukan base64,POST /activate,400,400,invalid base64,True,True
+p16384,Biner gagal dimuat,amount sampah,POST /topup,400,400,Cannot load ciphertext,True,True
+p16384,Biner gagal dimuat,amount terpotong,POST /topup,400,400,Cannot load ciphertext,True,True
+p16384,Biner gagal dimuat,amount kosong,POST /topup,400,400,empty value,True,True
+p16384,Biner gagal dimuat,quantity sampah,POST /transact,400,400,Cannot load ciphertext,True,True
+p16384,Biner gagal dimuat,metadata sampah,POST /transact,400,400,Cannot load ciphertext,True,True
+p16384,Biner gagal dimuat,context sampah,POST /activate,400,400,Cannot load context,True,True
+p16384,Biner gagal dimuat,balance sampah,POST /activate,400,400,Cannot load ciphertext,True,True
+p16384,Valid tetapi tidak cocok,amount 3 slot,POST /topup,400,400,Incompatible ciphertext,True,True
+p16384,Valid tetapi tidak cocok,quantity 3 slot,POST /transact,400,400,Incompatible ciphertext,True,True
+p16384,Validasi context,context berisi sk,POST /activate,400,400,context must not contain a secret key,True,True

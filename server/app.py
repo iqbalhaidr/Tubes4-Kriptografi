@@ -52,9 +52,12 @@ async def account_not_found(request: Request, exc: AccountNotFound):
 
 def decode(text: str) -> bytes:
     try:
-        return b64decode(text)
+        data = b64decode(text)
     except ValueError:
         raise HTTPException(400, "invalid base64")
+    if not data:
+        raise HTTPException(400, "empty value")
+    return data
 
 
 @app.post("/activate", status_code=201)

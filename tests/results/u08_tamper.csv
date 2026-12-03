@@ -1,0 +1,11 @@
+profile,byte_position,ciphertext_bytes,status,detail,decrypted_balance,expected_balance,outcome
+p8192,0,412937,400,Cannot load ciphertext,None,11000,ditolak (400)
+p8192,103234,412937,200,"{""user_id"":""u08-p8192-t1"",""balance"":""CgEBEr+SGV6hEAQDAgAAP0k",-1.0986921102804e+40,11000,"diterima, hasil salah"
+p8192,206468,412937,400,Cannot load ciphertext,None,11000,ditolak (400)
+p8192,309702,412937,400,Cannot load ciphertext,None,11000,ditolak (400)
+p8192,412936,412937,200,"{""user_id"":""u08-p8192-t4"",""balance"":""CgEBEsSZGV6hEAQDAgAAxEw",11000.000000000415,11000,"diterima, hasil benar"
+p16384,0,969059,400,Cannot load ciphertext,None,11000,ditolak (400)
+p16384,242264,969059,200,"{""user_id"":""u08-p16384-t1"",""balance"":""CgEBEuKSO16hEAQDAgAAYs",5.336673256368592e+49,11000,"diterima, hasil salah"
+p16384,484529,969059,400,Cannot load ciphertext,None,11000,ditolak (400)
+p16384,726794,969059,400,Cannot load ciphertext,None,11000,ditolak (400)
+p16384,969058,969059,200,"{""user_id"":""u08-p16384-t4"",""balance"":""CgEBEu2SO16hEAQDAgAAbc",11000.0,11000,"diterima, hasil benar"
