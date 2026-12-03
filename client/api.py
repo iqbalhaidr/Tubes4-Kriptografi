@@ -32,6 +32,7 @@ class ShopClient:
         self.timeout = timeout
         self.last_request: dict | None = None
         self.last_response: dict | None = None
+        self.last_status: int | None = None
 
     def _request(self, method: str, path: str, body: dict | None = None) -> dict:
         if body is None:
@@ -42,8 +43,10 @@ class ShopClient:
         self.last_request = body
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
+                self.last_status = response.status
                 self.last_response = json.loads(response.read())
         except urllib.error.HTTPError as exc:
+            self.last_status = exc.code
             self.last_response = _error_body(exc)
             raise ApiError(exc.code, self.last_response.get("error", exc.reason)) from exc
         except urllib.error.URLError as exc:

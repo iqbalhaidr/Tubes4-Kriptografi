@@ -1,0 +1,11 @@
+profile,check,expected,before_restart,after_restart,passed
+p8192,key files sha256,"sama, tanpa keygen baru",c1eb5e55082e9200,c1eb5e55082e9200,True
+p8192,balance ciphertext sha256,sama,614baad5196f8812,614baad5196f8812,True
+p8192,balance,~ 63000,62999.96984834681,62999.96984834681,True
+p8192,history,2 transaksi terbaca,"[(1, 'P001', 2, 'COMBO'), (2, 'P002', 3, None)]","[(1, 'P001', 2, 'COMBO'), (2, 'P002', 3, None)]",True
+p8192,bills,"~ [22000, 15000]","[22000.01808653913, 15000.012065116991]","[22000.01808653913, 15000.012065116991]",True
+p16384,key files sha256,"sama, tanpa keygen baru",feae20782430a5bd,feae20782430a5bd,True
+p16384,balance ciphertext sha256,sama,ad4e2f9c2ff9fe94,ad4e2f9c2ff9fe94,True
+p16384,balance,~ 63000,62999.99983303734,62999.99983303734,True
+p16384,history,2 transaksi terbaca,"[(1, 'P001', 2, 'COMBO'), (2, 'P002', 3, None)]","[(1, 'P001', 2, 'COMBO'), (2, 'P002', 3, None)]",True
+p16384,bills,"~ [22000, 15000]","[22000.000100152836, 15000.000066809818]","[22000.000100152836, 15000.000066809818]",True

@@ -1,0 +1,5 @@
+profile,step,action,input,expected,status,reference,raw,abs_err,within_tol
+p8192,1,Activate,Enc(0),"201, saldo ~ 0",201,0,-3.94860377673222e-09,3.94860377673222e-09,True
+p8192,2,CheckBalance,user_id,"200, saldo ~ 0",200,0,-3.94860377673222e-09,3.94860377673222e-09,True
+p16384,1,Activate,Enc(0),"201, saldo ~ 0",201,0,-4.023089665397841e-12,4.023089665397841e-12,True
+p16384,2,CheckBalance,user_id,"200, saldo ~ 0",200,0,-4.023089665397841e-12,4.023089665397841e-12,True
