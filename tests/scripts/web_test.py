@@ -58,7 +58,7 @@ def test_activate_and_topup(web):
     assert status == 201 and body["balance"]["value"] == pytest.approx(0, abs=tol(0))
     status, body = call(web, "POST", "/api/topup", {"amount": 30000.5})
     assert status == 200 and body["balance"]["value"] == pytest.approx(30000.5, abs=tol(30000))
-    assert len(body["amount"]["preview"]) == 48 and body["amount"]["length"] > 100000
+    assert len(body["amount"]["preview"]) == 49 and body["amount"]["length"] > 100000
 
 def test_transact_and_history(web):
     status, body = call(web, "POST", "/api/transact", {"product": "P001", "quantity": 2, "discount": "COMBO"})

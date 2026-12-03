@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from crypto import CryptoError, load_profiles
+from crypto import CryptoError, get_profile, load_profiles
 
 from .api import DEFAULT_URL, Encrypted, ShopClient, Transaction
 from .catalog import DISCOUNTS, PRODUCTS
@@ -62,8 +62,11 @@ def select(session: ClientSession) -> dict:
     state["shop"] = ShopClient(session, SERVER_URL)
     return account_info()
 
+def preview(text: str) -> str:
+    return f"{text[:PREVIEW // 2]}…{text[-PREVIEW // 2:]}"
+
 def encrypted(value: Encrypted) -> dict:
-    return {"value": value.value, "preview": value.ciphertext[:PREVIEW], "length": len(value.ciphertext)}
+    return {"value": value.value, "preview": preview(value.ciphertext), "length": len(value.ciphertext)}
 
 def transaction(t: Transaction) -> dict:
     return {
@@ -73,7 +76,7 @@ def transaction(t: Transaction) -> dict:
         "quantity": t.metadata.quantity,
         "discount": t.metadata.discount,
         "metadata_raw": t.metadata.raw,
-        "metadata_preview": t.metadata_ciphertext[:PREVIEW],
+        "metadata_preview": preview(t.metadata_ciphertext),
         "metadata_length": len(t.metadata_ciphertext),
         "bill": encrypted(t.bill),
     }
@@ -84,6 +87,7 @@ def config():
     return {
         "server_url": SERVER_URL,
         "profiles": sorted(load_profiles()),
+        "default_profile": get_profile().name,
         "products": {k: float(v) for k, v in PRODUCTS.items()},
         "discounts": {k: {"percent": float(p), "fixed": float(f)} for k, (p, f) in DISCOUNTS.items()},
         "accounts": sorted(p.parent.name for p in DATA_DIR.glob(f"*/{ACCOUNT_FILE}")),
@@ -120,7 +124,7 @@ def topup(req: TopupRequest):
     current = shop()
     result = current.topup(req.amount)
     amount = current.last_request["amount"]
-    return {"amount": {"value": req.amount, "preview": amount[:PREVIEW], "length": len(amount)}, "balance": encrypted(result)}
+    return {"amount": {"value": req.amount, "preview": preview(amount), "length": len(amount)}, "balance": encrypted(result)}
 
 @app.post("/api/transact", status_code=201)
 def transact(req: TransactRequest):

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toko Daring CKKS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Toko Daring CKKS</h1>
+      <p class="muted">Klien lokal &middot; kunci rahasia tidak pernah meninggalkan perangkat ini</p>
+    </div>
+    <div id="who" class="who muted">Belum ada akun dipilih</div>
+  </header>
+
+  <nav>
+    <button data-tab="account" class="active">Akun</button>
+    <button data-tab="balance" data-needs-account>Saldo</button>
+    <button data-tab="topup" data-needs-account>Topup</button>
+    <button data-tab="shop" data-needs-account>Belanja</button>
+    <button data-tab="history" data-needs-account>Riwayat</button>
+  </nav>
+
+  <div id="toast" hidden></div>
+
+  <main>
+    <section id="tab-account" class="tab">
+      <div class="grid">
+        <div class="card">
+          <h2>Buka akun lama</h2>
+          <p class="muted">Memuat params.bin, secret.key, public.key, relin.key dari folder lokal tanpa membuat kunci baru.</p>
+          <label>Akun lokal<select id="open-user"></select></label>
+          <button id="open-btn">Buka akun</button>
+        </div>
+        <div class="card">
+          <h2>Buat akun baru</h2>
+          <p class="muted">Membangkitkan sk, pk, dan rk di perangkat ini.</p>
+          <label>User ID<input id="new-user" placeholder="alice" pattern="[A-Za-z0-9_\-]{1,64}"></label>
+          <label>Profil CKKS<select id="new-profile"></select></label>
+          <button id="create-btn">Buat dan bangkitkan kunci</button>
+        </div>
+        <div class="card">
+          <h2>Impor kunci</h2>
+          <p class="muted">Berkas .zip hasil ekspor (params, kunci, account.json, ids.json).</p>
+          <label>Berkas zip<input id="import-file" type="file" accept=".zip"></label>
+          <button id="import-btn">Impor</button>
+        </div>
+      </div>
+
+      <div id="account-detail" class="card" hidden>
+        <h2>Akun aktif</h2>
+        <dl id="account-info"></dl>
+        <table class="compact">
+          <thead><tr><th>Berkas kunci</th><th>Ukuran</th></tr></thead>
+          <tbody id="key-files"></tbody>
+        </table>
+        <div class="actions">
+          <button id="activate-btn">Activate di server</button>
+          <a id="export-btn" class="button secondary" href="/api/keys/export">Ekspor kunci (.zip)</a>
+          <button id="logout-btn" class="secondary">Keluar</button>
+        </div>
+        <div id="activate-result"></div>
+      </div>
+    </section>
+
+    <section id="tab-balance" class="tab" hidden>
+      <div class="card">
+        <div class="row">
+          <h2>CheckBalance</h2>
+          <button id="balance-btn">Muat ulang saldo</button>
+        </div>
+        <div id="balance-result"></div>
+      </div>
+    </section>
+
+    <section id="tab-topup" class="tab" hidden>
+      <div class="card">
+        <h2>Topup</h2>
+        <label>Nominal<input id="topup-amount" type="number" step="any" min="0" value="10000"></label>
+        <button id="topup-btn">Enkripsi dan kirim</button>
+        <div id="topup-result"></div>
+      </div>
+    </section>
+
+    <section id="tab-shop" class="tab" hidden>
+      <div class="card">
+        <h2>Transact</h2>
+        <div class="grid three">
+          <label>Produk<select id="shop-product"></select></label>
+          <label>Kuantitas<input id="shop-quantity" type="number" min="1" step="1" value="1"></label>
+          <label>Kode diskon<select id="shop-discount"></select></label>
+        </div>
+        <p id="shop-estimate" class="muted"></p>
+        <button id="shop-btn">Enkripsi dan beli</button>
+        <div id="shop-result"></div>
+      </div>
+    </section>
+
+    <section id="tab-history" class="tab" hidden>
+      <div class="card">
+        <div class="row">
+          <h2>GetTransact</h2>
+          <button id="history-btn">Muat riwayat</button>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Waktu</th><th>Produk</th><th>Qty</th><th>Diskon</th>
+                <th>Tagihan (dekripsi)</th><th>Ciphertext tagihan</th><th>Ciphertext metadata</th><th>Metadata mentah</th>
+              </tr>
+            </thead>
+            <tbody id="history-rows"><tr><td colspan="9" class="muted">Belum dimuat</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
