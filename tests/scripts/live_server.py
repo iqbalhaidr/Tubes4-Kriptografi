@@ -16,16 +16,19 @@ def _free_port() -> int:
 
 
 class LiveServer:
-    def __init__(self, db_path: str | Path | None = None, port: int | None = None):
+    def __init__(self, db_path: str | Path | None = None, port: int | None = None,
+                 app: str = "server.app:app", env: dict[str, str] | None = None):
         self._tmp = None if db_path else tempfile.TemporaryDirectory()
         self.db_path = Path(db_path or Path(self._tmp.name) / "shop.db")
         self.port = port or _free_port()
         self.url = f"http://127.0.0.1:{self.port}"
+        self.app = app
+        self.env = env or {}
         self.proc: subprocess.Popen | None = None
 
     def start(self, timeout: float = 60) -> None:
-        env = {**os.environ, "SHOP_DB": str(self.db_path)}
-        cmd = [sys.executable, "-m", "uvicorn", "server.app:app", "--port", str(self.port), "--log-level", "warning"]
+        env = {**os.environ, "SHOP_DB": str(self.db_path), **self.env}
+        cmd = [sys.executable, "-m", "uvicorn", self.app, "--port", str(self.port), "--log-level", "warning"]
         self.proc = subprocess.Popen(cmd, cwd=ROOT, env=env)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
