@@ -36,3 +36,14 @@ def test_context_mismatch():
 def test_invalid_ciphertext(server):
     with pytest.raises(InvalidCiphertext):
         server.load(b"not a ciphertext")
+
+def test_incompatible_ciphertext(client, server):
+    one, three = client.encrypt(1.0), client.encrypt([1.0, 2.0, 3.0])
+    used = evaluate_bill(server, one, 12500)
+    with pytest.raises(InvalidCiphertext):
+        evaluate_topup(server, one, three)
+    with pytest.raises(InvalidCiphertext):
+        evaluate_debit(server, one, three)
+    for quantity in (three, used):
+        with pytest.raises(InvalidCiphertext):
+            evaluate_bill(server, quantity, 12500, 0.1, 500)
