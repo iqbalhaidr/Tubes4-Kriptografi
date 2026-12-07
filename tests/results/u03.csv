@@ -1,0 +1,15 @@
+profile,check,expected,actual,passed
+p8192,"saldo A, kunci A",~ 78000,77999.9818424761,True
+p8192,"saldo B, kunci B",~ 35000,34999.987936507016,True
+p8192,riwayat A,"[('P001', 2, 'COMBO')]","[('P001', 2, 'COMBO')]",True
+p8192,riwayat B,"[('P002', 3, None)]","[('P002', 3, None)]",True
+p8192,"saldo A, kunci B",bukan ~ 78000 atau ditolak,2578717724590315.0,True
+p8192,"tagihan A, kunci B",bukan ~ 22000 atau ditolak,-5452238505020502.0,True
+p8192,"metadata A, kunci B","bukan ~ [0.9999999991369612, 1.9999999981144008, 0.9999999995017217] atau ditolak","[-1.1273927619346303e+40, 1.1096903003377059e+40, -1.8003539226859041e+40]",True
+p16384,"saldo A, kunci A",~ 78000,77999.99989972338,True
+p16384,"saldo B, kunci B",~ 35000,34999.99993310262,True
+p16384,riwayat A,"[('P001', 2, 'COMBO')]","[('P001', 2, 'COMBO')]",True
+p16384,riwayat B,"[('P002', 3, None)]","[('P002', 3, None)]",True
+p16384,"saldo A, kunci B",bukan ~ 78000 atau ditolak,5.930280653556369e+18,True
+p16384,"tagihan A, kunci B",bukan ~ 22000 atau ditolak,-1.2728320316846387e+19,True
+p16384,"metadata A, kunci B","bukan ~ [0.999999999998827, 2.000000000000353, 0.9999999999995339] atau ditolak","[-2.6861886026818e+49, -9.046984518290377e+49, -2.8680045719703706e+49]",True
