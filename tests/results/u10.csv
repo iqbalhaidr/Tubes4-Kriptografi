@@ -4,12 +4,12 @@ p8192,POST /topup,404,404 account not activated,True
 p8192,POST /transact,404,404 account not activated,True
 p8192,"POST /transact, produk tidak dikenal",404,404 account not activated,True
 p8192,GET /transactions,404,404 account not activated,True
-p8192,activate sesudah penolakan,"201, saldo ~ 0","201, saldo 1.3827005244672518e-10",True
+p8192,activate sesudah penolakan,"201, saldo ~ 0","201, saldo 1.2942131762924343e-09",True
 p8192,riwayat sesudah penolakan,[],[],True
 p16384,GET /balance,404,404 account not activated,True
 p16384,POST /topup,404,404 account not activated,True
 p16384,POST /transact,404,404 account not activated,True
 p16384,"POST /transact, produk tidak dikenal",404,404 account not activated,True
 p16384,GET /transactions,404,404 account not activated,True
-p16384,activate sesudah penolakan,"201, saldo ~ 0","201, saldo -1.077299456257396e-12",True
+p16384,activate sesudah penolakan,"201, saldo ~ 0","201, saldo -1.1951702308914412e-12",True
 p16384,riwayat sesudah penolakan,[],[],True
