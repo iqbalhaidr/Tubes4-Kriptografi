@@ -8,6 +8,9 @@ Aplikasi simulasi transaksi toko daring yang menerapkan Fully Homomorphic Encryp
 | Konfigurasi | TOML |
 | Penyimpanan | SQLite (server), JSON (client) |
 | Web | HTML, CSS, JavaScript |
+| Framework | FastAPI, Uvicorn |
+| Dokumentasi API | OpenAPI (dibangkitkan FastAPI), Redoc |
+| Pengujian | pytest |
 
 ## Dependensi
 | Pustaka | Versi |
@@ -16,6 +19,7 @@ Aplikasi simulasi transaksi toko daring yang menerapkan Fully Homomorphic Encryp
 | `numpy` | 2.5.5 |
 | `fastapi` | 0.165.0 |
 | `uvicorn` | 0.54.0 |
+| `pytest` | 9.2.0 |
 | stdlib | 3.12 |
 
 ## Penggunaan
@@ -56,10 +60,38 @@ python -m uvicorn client.web:app --port 8002
 ```
 
 ## REST API
-[TODO] Kontrak rest api
+Server toko berjalan pada `http://127.0.0.1:8000` dan menyediakan lima layanan. Data dikirim sebagai JSON (POST) atau query URL (GET), dan seluruh ciphertext serta context publik dikodekan sebagai string Base64.
+
+| Layanan | Metode dan Path | Status Berhasil |
+| :--- | :--- | :--- |
+| Activate | `POST /activate` | 201 Created |
+| CheckBalance | `GET /balance` | 200 OK |
+| Topup | `POST /topup` | 200 OK |
+| Transact | `POST /transact` | 201 Created |
+| GetTransact | `GET /transactions` | 200 OK |
+
+Permintaan yang gagal dijawab dengan `{"error": "<pesan>"}`, yaitu `400` untuk muatan atau ciphertext tidak valid, produk atau kode diskon tidak dikenal, dan akun yang sudah diaktifkan, serta `404` untuk akun yang belum diaktifkan. Produk yang tersedia adalah `P001` (12500), `P002` (5000), dan `P003` (75000), dengan kode diskon `DISKON10` (10%), `POTONG500` (500), dan `COMBO` (10% dan 500).
+
+### Dokumentasi API
+Dokumentasi lengkap (masukan, keluaran, tipe data, contoh, dan status galat) dihasilkan FastAPI dalam format OpenAPI dan ditampilkan dengan Redoc, tersedia pada https://iqbalhaidr.github.io/Tubes4-Kriptografi/. Berkasnya ada pada `docs/api/`. Setelah mengubah endpoint pada `server/app.py`, perbarui `openapi.json` dengan menjalankan perintah berikut dari root repositori.
+```
+python -m server.export_openapi
+```
 
 ## Pengujian
-[TODO] Cara mengulang pengujian
+Pengujian dijalankan dari root repositori untuk kedua profil CKKS (`p8192` dan `p16384`). Skrip yang membutuhkan server menyalakannya sendiri dengan basis data sementara.
+
+| Perintah | Yang dijalankan |
+| :--- | :--- |
+| `python -m tests.scripts.run_all` | Tes pytest, skenario U01 sampai U10, akurasi, dan SIMD batching |
+| `python -m tests.scripts.run_all --perf` | Semua di atas, ditambah pengujian performa |
+| `python -m tests.scripts.run_all u03 u05` | Hanya langkah yang disebut (`pytest`, `u01` sampai `u10`, `accuracy`, `simd`, `perf_server`, `perf_client`, `perf_simd`) |
+
+Hasil skenario dan performa tersimpan sebagai CSV pada `tests/results/`.
+
+Catatan:
+- Status `OK` pada runner berarti skrip selesai dan CSV tertulis. Hasil pemeriksaan dibaca dari kolom `passed` atau `within_tol`, dan sebagian CSV memuat nilai `False` yang disengaja (U07, U09, `accuracy`, dan `simd`).
+- `perf_server.py` hanya dapat dijalankan di Linux karena membaca `/proc/cpuinfo`.
 
 ## Kontributor
 | NIM | Nama | 

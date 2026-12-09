@@ -153,7 +153,7 @@
     "/transact": {
       "post": {
         "summary": "Transact",
-        "description": "Menghitung tagihan `p × q × (1 − d) − k` atas ciphertext kuantitas, dengan harga `p`, diskon `d`, dan potongan\n`k` diambil dari katalog server. Saldo dipotong tagihan meskipun tidak mencukupi. Saldo baru dan riwayat\n`(metadata, tagihan)` disimpan secara atomik.\n\nUrutan pemeriksaan: JSON dan tipe (400), akun (404), produk dan kode diskon (400), lalu ciphertext (400).",
+        "description": "Menghitung tagihan `p × q × (1 − d) − k` atas ciphertext kuantitas, dengan harga `p`, diskon `d`, dan potongan\n`k` diambil dari katalog server. Saldo dipotong tagihan meskipun tidak mencukupi. Saldo baru dan riwayat\n`(metadata, tagihan)` disimpan secara atomik.\n\nUrutan pemeriksaan: JSON dan tipe (400), Base64 (400), akun (404), produk dan kode diskon (400), lalu ciphertext\n(400).",
         "operationId": "transact_transact_post",
         "requestBody": {
           "content": {

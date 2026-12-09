@@ -159,7 +159,8 @@ def transact(req: TransactRequest):
     `k` diambil dari katalog server. Saldo dipotong tagihan meskipun tidak mencukupi. Saldo baru dan riwayat
     `(metadata, tagihan)` disimpan secara atomik.
 
-    Urutan pemeriksaan: JSON dan tipe (400), akun (404), produk dan kode diskon (400), lalu ciphertext (400)."""
+    Urutan pemeriksaan: JSON dan tipe (400), Base64 (400), akun (404), produk dan kode diskon (400), lalu ciphertext
+    (400)."""
     transaction_id, bill, balance = service.transact(
         req.user_id, req.product_id, req.discount_code, decode(req.quantity), decode(req.metadata)
     )
