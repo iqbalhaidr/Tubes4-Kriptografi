@@ -53,6 +53,13 @@ async def client_error(request: Request, exc: Exception):
     return JSONResponse({"error": str(exc), "source": "client"}, status_code=400)
 
 
+@app.middleware("http")
+async def no_cache(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 def shop() -> ShopClient:
     if state["shop"] is None:
         raise AccountError("No account selected")
