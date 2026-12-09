@@ -1,21 +1,22 @@
-# [NAMA PROGRAM]
-Deskripsi program
+# Toko Daring CKKS
+Aplikasi simulasi transaksi toko daring yang menerapkan Fully Homomorphic Encryption (FHE) skema Cheon-Kim-Kim-Song (CKKS) untuk menjaga kerahasiaan saldo, nominal pengisian, kuantitas, tagihan, dan metadata transaksi. Pembangkitan kunci, penyimpanan kunci rahasia, serta proses enkripsi dan dekripsi sepenuhnya berjalan pada klien lokal, server memproses perhitungan tagihan dan pembaruan saldo langsung di atas ciphertext melalui layanan REST API (Activate, CheckBalance, Topup, Transact, GetTransact) tanpa pernah mengakses nilai asli maupun kunci privat pengguna.
 
 ## Teknologi
 | Kategori | Teknologi |
 | :--- | :--- |
-| - | - |
-| - | - |
-| - | - |
-| - | - |
+| Bahasa | Python |
+| Konfigurasi | TOML |
+| Penyimpanan | SQLite (server), JSON (client) |
+| Web | HTML, CSS, JavaScript |
 
 ## Dependensi
 | Pustaka | Versi |
 | :--- | :--- |
-| - | - |
-| - | - |
-| - | - |
-| - | - |
+| `tenseal` | 0.3.18 |
+| `numpy` | 2.5.5 |
+| `fastapi` | 0.165.0 |
+| `uvicorn` | 0.54.0 |
+| stdlib | 3.12 |
 
 ## Penggunaan
 ### Instalasi
@@ -55,10 +56,10 @@ python -m uvicorn client.web:app --port 8002
 ```
 
 ## REST API
-Kontrak rest api
+[TODO] Kontrak rest api
 
 ## Pengujian
-Cara mengulang pengujian
+[TODO] Cara mengulang pengujian
 
 ## Kontributor
 | NIM | Nama | 
