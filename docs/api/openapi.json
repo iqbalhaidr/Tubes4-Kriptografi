@@ -1,0 +1,565 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Toko Daring CKKS",
+    "description": "\nServer toko daring yang menyimpan dan mengolah saldo serta transaksi dalam bentuk ciphertext CKKS\n(TenSEAL 0.3.18). Server tidak pernah memegang kunci privat, sehingga tidak dapat membaca saldo,\nkuantitas, tagihan, maupun metadata.\n\n**Format data**\n- Seluruh ciphertext dan context dikirim sebagai string Base64 standar (RFC 4648).\n- Ciphertext saldo, nominal, kuantitas, dan tagihan berisi 1 slot. Metadata berisi 3 slot\n  `[ID produk, kuantitas, ID diskon]` yang pemetaannya hanya diketahui klien.\n- Context yang dikirim saat Activate memuat parameter CKKS, public key, dan relinearization key,\n  tanpa secret key.\n\n**Error**\n- Semua error berbentuk `{\"error\": \"<pesan>\"}`.\n- `400`: JSON atau tipe salah, Base64 tidak valid, nilai kosong, ciphertext atau context gagal dimuat,\n  ciphertext tidak kompatibel, produk atau kode diskon tidak dikenal, atau akun sudah diaktifkan.\n- `404`: akun belum diaktifkan.\n- Request yang ditolak tidak mengubah data apa pun.\n",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/activate": {
+      "post": {
+        "summary": "Activate",
+        "description": "Mendaftarkan akun baru beserta context publik dan saldo awal terenkripsi. Hanya dapat dilakukan sekali per\n`user_id`.",
+        "operationId": "activate_activate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Akun berhasil diaktifkan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Muatan tidak valid, context berisi secret key atau tidak memuat public key dan relinearization key, ciphertext saldo gagal dimuat, atau akun sudah diaktifkan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/balance": {
+      "get": {
+        "summary": "CheckBalance",
+        "description": "Mengembalikan ciphertext saldo terkini. Klien mendekripsinya dengan kunci privat.",
+        "operationId": "check_balance_balance_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "ID akun.",
+              "examples": [
+                "alice"
+              ],
+              "title": "User Id"
+            },
+            "description": "ID akun."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ciphertext saldo terkini.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`user_id` tidak ada atau melanggar pola.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun belum diaktifkan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/topup": {
+      "post": {
+        "summary": "Topup",
+        "description": "Menambahkan nominal terenkripsi ke saldo terenkripsi secara homomorfik dan mengembalikan saldo baru.",
+        "operationId": "topup_topup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Ciphertext saldo setelah ditambah nominal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Muatan tidak valid, atau ciphertext nominal gagal dimuat atau tidak kompatibel dengan saldo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun belum diaktifkan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transact": {
+      "post": {
+        "summary": "Transact",
+        "description": "Menghitung tagihan `p × q × (1 − d) − k` atas ciphertext kuantitas, dengan harga `p`, diskon `d`, dan potongan\n`k` diambil dari katalog server. Saldo dipotong tagihan meskipun tidak mencukupi. Saldo baru dan riwayat\n`(metadata, tagihan)` disimpan secara atomik.\n\nUrutan pemeriksaan: JSON dan tipe (400), akun (404), produk dan kode diskon (400), lalu ciphertext (400).",
+        "operationId": "transact_transact_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Transaksi dicatat, berisi ID transaksi, tagihan, dan saldo baru.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Muatan tidak valid, produk atau kode diskon tidak dikenal, atau ciphertext kuantitas atau metadata gagal dimuat atau tidak kompatibel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun belum diaktifkan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/transactions": {
+      "get": {
+        "summary": "GetTransact",
+        "description": "Mengembalikan seluruh riwayat transaksi akun dalam bentuk terenkripsi.",
+        "operationId": "get_transactions_transactions_get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "description": "ID akun.",
+              "examples": [
+                "alice"
+              ],
+              "title": "User Id"
+            },
+            "description": "ID akun."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Riwayat transaksi akun.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransactionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`user_id` tidak ada atau melanggar pola.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Akun belum diaktifkan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActivateRequest": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "User Id",
+            "description": "ID akun: huruf, angka, `_`, atau `-`, 1-64 karakter.",
+            "examples": [
+              "alice"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "title": "Context",
+            "description": "Context CKKS publik (Base64), tanpa secret key.",
+            "examples": [
+              "CgEBEuiRGV6hEAQDAgAA6Eg...(dipotong)"
+            ]
+          },
+          "balance": {
+            "type": "string",
+            "title": "Balance",
+            "description": "Ciphertext saldo awal (Base64, 1 slot).",
+            "examples": [
+              "CgEBEryXGV6hEAQDAgAAvEs...(dipotong)"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "context",
+          "balance"
+        ],
+        "title": "ActivateRequest"
+      },
+      "ActivateResponse": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "examples": [
+              "alice"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Selalu `activated`.",
+            "examples": [
+              "activated"
+            ]
+          },
+          "balance": {
+            "type": "string",
+            "title": "Balance",
+            "description": "Ciphertext saldo awal yang tersimpan (Base64).",
+            "examples": [
+              "CgEBEryXGV6hEAQDAgAAvEs...(dipotong)"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "status",
+          "balance"
+        ],
+        "title": "ActivateResponse"
+      },
+      "BalanceResponse": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "examples": [
+              "alice"
+            ]
+          },
+          "balance": {
+            "type": "string",
+            "title": "Balance",
+            "description": "Ciphertext saldo terkini (Base64, 1 slot).",
+            "examples": [
+              "CgEBEryXGV6hEAQDAgAAvEs...(dipotong)"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "balance"
+        ],
+        "title": "BalanceResponse"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "description": "Pesan kesalahan.",
+            "examples": [
+              "invalid base64"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse"
+      },
+      "TopupRequest": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "User Id",
+            "description": "ID akun: huruf, angka, `_`, atau `-`, 1-64 karakter.",
+            "examples": [
+              "alice"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount",
+            "description": "Ciphertext nominal pengisian saldo (Base64, 1 slot).",
+            "examples": [
+              "CgEBEryXGV6hEAQDAgAAvEs...(dipotong)"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "amount"
+        ],
+        "title": "TopupRequest"
+      },
+      "TransactRequest": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "User Id",
+            "description": "ID akun: huruf, angka, `_`, atau `-`, 1-64 karakter.",
+            "examples": [
+              "alice"
+            ]
+          },
+          "product_id": {
+            "type": "string",
+            "title": "Product Id",
+            "description": "ID produk pada katalog server (plaintext).",
+            "examples": [
+              "P001"
+            ]
+          },
+          "discount_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discount Code",
+            "description": "Kode diskon (plaintext), atau `null` tanpa diskon.",
+            "examples": [
+              "COMBO"
+            ]
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity",
+            "description": "Ciphertext kuantitas (Base64, 1 slot).",
+            "examples": [
+              "CgEBEryXGV6hEAQDAgAAvEs...(dipotong)"
+            ]
+          },
+          "metadata": {
+            "type": "string",
+            "title": "Metadata",
+            "description": "Ciphertext metadata `[ID produk, kuantitas, ID diskon]` (Base64, 3 slot). Disimpan apa adanya tanpa dibuka.",
+            "examples": [
+              "CgEBEryXGV6hEAQDAgAAvEs...(dipotong)"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "product_id",
+          "quantity",
+          "metadata"
+        ],
+        "title": "TransactRequest"
+      },
+      "TransactResponse": {
+        "properties": {
+          "transaction_id": {
+            "type": "integer",
+            "title": "Transaction Id",
+            "description": "ID transaksi, naik berurutan.",
+            "examples": [
+              1
+            ]
+          },
+          "bill": {
+            "type": "string",
+            "title": "Bill",
+            "description": "Ciphertext tagihan p × q × (1 − d) − k (Base64, 1 slot).",
+            "examples": [
+              "CgEBEryXGV6hEAQDAgAAvEs...(dipotong)"
+            ]
+          },
+          "balance": {
+            "type": "string",
+            "title": "Balance",
+            "description": "Ciphertext saldo setelah dipotong tagihan (Base64, 1 slot). Dapat bernilai negatif setelah didekripsi.",
+            "examples": [
+              "CgEBEryXGV6hEAQDAgAAvEs...(dipotong)"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "transaction_id",
+          "bill",
+          "balance"
+        ],
+        "title": "TransactResponse"
+      },
+      "Transaction": {
+        "properties": {
+          "transaction_id": {
+            "type": "integer",
+            "title": "Transaction Id",
+            "examples": [
+              1
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At",
+            "description": "Waktu transaksi (UTC, ISO 8601).",
+            "examples": [
+              "2026-12-03T10:15:00Z"
+            ]
+          },
+          "metadata": {
+            "type": "string",
+            "title": "Metadata",
+            "description": "Ciphertext metadata yang dikirim klien (Base64, 3 slot).",
+            "examples": [
+              "CgEBEryXGV6hEAQDAgAAvEs...(dipotong)"
+            ]
+          },
+          "bill": {
+            "type": "string",
+            "title": "Bill",
+            "description": "Ciphertext tagihan (Base64, 1 slot).",
+            "examples": [
+              "CgEBEryXGV6hEAQDAgAAvEs...(dipotong)"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "transaction_id",
+          "created_at",
+          "metadata",
+          "bill"
+        ],
+        "title": "Transaction"
+      },
+      "TransactionsResponse": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "examples": [
+              "alice"
+            ]
+          },
+          "transactions": {
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            },
+            "type": "array",
+            "title": "Transactions",
+            "description": "Riwayat transaksi, urut menurut `transaction_id`. Kosong jika belum ada transaksi."
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "transactions"
+        ],
+        "title": "TransactionsResponse"
+      }
+    }
+  }
+}
