@@ -42,10 +42,10 @@ Buka http://127.0.0.1:8001 pada browser. Kunci rahasia hanya disimpan dan dipros
 
 ### Alur
 1. **Akun**: buat akun baru (User ID berisi huruf, angka, `_`, atau `-`, lalu pilih profil CKKS) untuk membangkitkan `params.bin`, `secret.key`, `public.key`, dan `relin.key`, atau buka akun lama tanpa membangkitkan kunci baru.
-2. **Activate di server**: mengirim context publik tanpa kunci privat beserta saldo awal Enc(0). Cukup dilakukan sekali per akun.
+2. **Activate**: mengirim context publik tanpa kunci privat beserta saldo awal Enc(0). Cukup dilakukan sekali per akun.
 3. **Saldo**: menampilkan saldo hasil dekripsi di samping pratinjau ciphertext Base64. Saldo negatif ditandai merah.
 4. **Topup**: nominal dienkripsi di klien lalu ditambahkan ke saldo terenkripsi oleh server.
-5. **Belanja**: pilih produk, kuantitas, dan kode diskon. Kuantitas dan metadata `[ID produk, kuantitas, ID diskon]` dikirim terenkripsi, tagihan dihitung server atas ciphertext.
+5. **Transaksi**: pilih produk, kuantitas, dan kode diskon. Kuantitas dan metadata `[ID produk, kuantitas, ID diskon]` dikirim terenkripsi, tagihan dihitung server atas ciphertext.
 6. **Riwayat**: daftar transaksi dengan tagihan dan metadata yang didekripsi di klien.
 7. **Ekspor/Impor kunci**: ekspor menghasilkan zip berisi keempat berkas kunci, `account.json`, dan `ids.json` (pemetaan kode produk dan diskon ke angka). Zip ini memuat kunci privat sehingga tidak boleh dibagikan. Impor zip pada klien lain untuk memakai akun yang sama tanpa Activate ulang.
 
